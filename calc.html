@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title id="page-title">Loan Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 12px;
+            background-color: #f0f2f5;
+            color: #1c1e21;
+        }
+        .container {
+            max-width: 480px;
+            background: #ffffff;
+            padding: 16px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            margin: auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #1c1e21;
+        }
+        .lang-btn {
+            padding: 6px 12px;
+            background-color: #e4e6eb;
+            color: #050505;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4b4f56;
+        }
+        .input-row {
+            display: flex;
+            gap: 6px;
+        }
+        input, select {
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+            font-size: 15px;
+            border: 1.5px solid #dddfe2;
+            border-radius: 8px;
+            background-color: #f9fafb;
+            color: #1c1e21;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: #007BFF;
+            background-color: #ffffff;
+        }
+        .input-row input {
+            flex: 1.4;
+        }
+        .input-row select {
+            flex: 1;
+        }
+        button.action-btn {
+            width: 100%;
+            height: 46px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+            box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2);
+        }
+        button.action-btn:active {
+            background-color: #0056b3;
+        }
+        .result-box {
+            margin-top: 16px;
+            display: none;
+        }
+        .summary-card {
+            background: #f0f7ff;
+            border: 1px solid #cce3ff;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+        .summary-row:last-child {
+            margin-bottom: 0;
+            padding-top: 4px;
+            border-top: 1px dashed #b8d8ff;
+            font-size: 14px;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid #e4e6eb;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            padding: 10px 6px;
+            text-align: center;
+            font-size: 13px;
+            border-bottom: 1px solid #e4e6eb;
+        }
+        th {
+            background-color: #f8f9fa;
+            color: #4b4f56;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .monthly-highlight {
+            color: #d9534f;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        details.calc-steps {
+            margin-top: 12px;
+            background: #fffbe6;
+            border: 1px solid #ffe58f;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        details.calc-steps summary {
+            font-weight: 600;
+            color: #d46b08;
+            cursor: pointer;
+            outline: none;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .steps-select {
+            padding: 2px 6px;
+            font-size: 12px;
+            height: 28px;
+            width: auto;
+            background: white;
+            border: 1px solid #d46b08;
+            border-radius: 6px;
+            color: #d46b08;
+            font-weight: bold;
+        }
+        .step-item {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #ffe58f;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2 id="main-title">Loan Calculator</h2>
+        <button class="lang-btn" onclick="toggleLanguage()">MS / EN / 中文</button>
+    </div>
+    
+    <div class="form-group">
+        <label id="lbl-amount" for="amount">Harga tunai:</label>
+        <input type="number" inputmode="decimal" id="amount" value="" placeholder="3000">
+    </div>
+
+    <div class="form-group">
+        <label id="lbl-dp" for="downPaymentInput">Deposit:</label>
+        <div class="input-row">
+            <input type="number" inputmode="decimal" id="downPaymentInput" value="10" placeholder="10">
+            <select id="downPaymentType" onchange="updateDpPlaceholder()">
+                <option value="percent">% (Peratus)</option>
+                <option value="amount">Jumlah ($)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label id="lbl-rate" for="monthlyRate">Kadar Faedah Bulanan (%):</label>
+        <input type="number" inputmode="decimal" id="monthlyRate" value="0.833" step="0.001" placeholder="0.833">
+    </div>
+    
+    <button class="action-btn" id="btn-calculate" onclick="calculateLoan()">Kira</button>
+    
+    <div class="result-box" id="resultBox">
+        <div class="summary-card" id="summaryText"></div>
+        
+        <div class="table-wrapper">
+            <table id="resultTable">
+                <thead>
+                    <tr>
+                        <th id="th-year">Tahun</th>
+                        <th id="th-months">Bulan</th>
+                        <th id="th-principal">Pinjaman</th>
+                        <th id="th-monthly">Bulanan</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <details class="calc-steps" id="stepsDetails">
+            <summary>
+                <span id="summary-title-text">Proses:</span>
+                <select id="stepsYearSelect" class="steps-select" onclick="event.stopPropagation()" onchange="updateStepsContent()">
+                    <option value="1">Tahun 1</option>
+                    <option value="2">Tahun 2</option>
+                    <option value="3">Tahun 3</option>
+                    <option value="4">Tahun 4</option>
+                    <option value="5">Tahun 5</option>
+                </select>
+            </summary>
+            <div id="stepsContent"></div>
+        </details>
+    </div>
+</div>
+
+<script>
+let currentLang = 'ms'; // Default to Malay
+let lastLoanData = null; 
+
+const texts = {
+    ms: {
+        pageTitle: "Loan Calculator",
+        mainTitle: "Loan Calculator",
+        lblAmount: "Harga tunai:",
+        lblDp: "Deposit:",
+        lblRate: "Kadar Faedah Bulanan (%):",
+        btnCalculate: "Kira",
+        detailsTitle: "Proses:",
+        thYear: "Tahun",
+        thMonths: "Bulan",
+        thPrincipal: "Pinjaman",
+        thMonthly: "Bulanan",
+        alertMsg: "Sila masukkan nombor yang sah!",
+        yearOptionPrefix: "Tahun ",
+        summaryFormat: (amount, dpText, downPayment, loanAmount) => `
+            <div class="summary-row"><span>Harga tunai:</span> <b>${amount}</b></div>
+            <div class="summary-row"><span>Deposit (${dpText}):</span> <b>${downPayment}</b></div>
+            <div class="summary-row"><span>Pinjaman:</span> <b style="color:#007BFF;">${loanAmount}</b></div>
+        `,
+        yearUnit: " Thn",
+        dpPercent: "% (Peratus)",
+        dpAmount: "Jumlah ($)"
+    },
+    en: {
+        pageTitle: "Loan Calculator",
+        mainTitle: "Loan Calculator",
+        lblAmount: "Cash Price:",
+        lblDp: "Deposit:",
+        lblRate: "Monthly Interest Rate (%):",
+        btnCalculate: "Calculate",
+        detailsTitle: "Process:",
+        thYear: "Years",
+        thMonths: "Months",
+        thPrincipal: "Loan",
+        thMonthly: "Monthly",
+        alertMsg: "Please enter valid numbers!",
+        yearOptionPrefix: "Year ",
+        summaryFormat: (amount, dpText, downPayment, loanAmount) => `
+            <div class="summary-row"><span>Cash Price:</span> <b>${amount}</b></div>
+            <div class="summary-row"><span>Deposit (${dpText}):</span> <b>${downPayment}</b></div>
+            <div class="summary-row"><span>Loan:</span> <b style="color:#007BFF;">${loanAmount}</b></div>
+        `,
+        yearUnit: " Yr",
+        dpPercent: "% (Percent)",
+        dpAmount: "Amount ($)"
+    },
+    zh: {
+        pageTitle: "Loan Calculator",
+        mainTitle: "Loan Calculator",
+        lblAmount: "现金价:",
+        lblDp: "定金 (Deposit):",
+        lblRate: "每月利率 (%):",
+        btnCalculate: "计算",
+        detailsTitle: "计算过程:",
+        thYear: "年限",
+        thMonths: "期数",
+        thPrincipal: "贷款额",
+        thMonthly: "每月还款",
+        alertMsg: "请输入有效的数字！",
+        yearOptionPrefix: "第 ",
+        yearOptionSuffix: " 年",
+        summaryFormat: (amount, dpText, downPayment, loanAmount) => `
+            <div class="summary-row"><span>现金价:</span> <b>${amount}</b></div>
+            <div class="summary-row"><span>定金 (${dpText}):</span> <b>${downPayment}</b></div>
+            <div class="summary-row"><span>贷款额:</span> <b style="color:#007BFF;">${loanAmount}</b></div>
+        `,
+        yearUnit: " 年",
+        dpPercent: "% (百分比)",
+        dpAmount: "固定金额"
+    }
+};
+
+function toggleLanguage() {
+    if (currentLang === 'ms') currentLang = 'en';
+    else if (currentLang === 'en') currentLang = 'zh';
+    else currentLang = 'ms';
+
+    updateTexts();
+    if (document.getElementById('resultBox').style.display === "block") {
+        calculateLoan();
+    }
+}
+
+function updateTexts() {
+    let t = texts[currentLang];
+    document.getElementById('page-title').innerText = t.pageTitle;
+    document.getElementById('main-title').innerText = t.mainTitle;
+    document.getElementById('lbl-amount').innerText = t.lblAmount;
+    document.getElementById('lbl-dp').innerText = t.lblDp;
+    document.getElementById('lbl-rate').innerText = t.lblRate;
+    document.getElementById('btn-calculate').innerText = t.btnCalculate;
+    document.getElementById('th-year').innerText = t.thYear;
+    document.getElementById('th-months').innerText = t.thMonths;
+    document.getElementById('th-principal').innerText = t.thPrincipal;
+    document.getElementById('th-monthly').innerText = t.thMonthly;
+    document.getElementById('summary-title-text').innerText = t.detailsTitle;
+    
+    let yearSelect = document.getElementById('stepsYearSelect');
+    for (let i = 1; i <= 5; i++) {
+        if (currentLang === 'zh') {
+            yearSelect.options[i-1].text = `${t.yearOptionPrefix}${i}${t.yearOptionSuffix}`;
+        } else {
+            yearSelect.options[i-1].text = `${t.yearOptionPrefix}${i}`;
+        }
+    }
+
+    let select = document.getElementById('downPaymentType');
+    select.options[0].text = t.dpPercent;
+    select.options[1].text = t.dpAmount;
+}
+
+function updateDpPlaceholder() {
+    let type = document.getElementById('downPaymentType').value;
+    let input = document.getElementById('downPaymentInput');
+    if (type === 'percent') {
+        input.value = "10";
+    } else {
+        input.value = "";
+    }
+}
+
+function calculateLoan() {
+    let amount = parseFloat(document.getElementById('amount').value);
+    let dpInputValue = parseFloat(document.getElementById('downPaymentInput').value);
+    let dpType = document.getElementById('downPaymentType').value;
+    let monthlyRatePercent = parseFloat(document.getElementById('monthlyRate').value);
+    
+    let t = texts[currentLang];
+    if (isNaN(amount) || isNaN(dpInputValue) || isNaN(monthlyRatePercent)) {
+        alert(t.alertMsg);
+        return;
+    }
+    
+    let downPayment = 0;
+    let dpText = "";
+    
+    if (dpType === 'percent') {
+        downPayment = amount * (dpInputValue / 100);
+        dpText = dpInputValue + "%";
+    } else {
+        downPayment = dpInputValue;
+        dpText = "Fixed";
+    }
+    
+    let loanAmount = amount - downPayment; 
+    let monthlyRate = monthlyRatePercent / 100;
+
+    lastLoanData = { loanAmount, monthlyRate, monthlyRatePercent };
+    
+    document.getElementById('summaryText').innerHTML = t.summaryFormat(
+        amount.toFixed(2), 
+        dpText, 
+        downPayment.toFixed(2), 
+        loanAmount.toFixed(2)
+    );
+    
+    let tableBody = document.getElementById('tableBody');
+    tableBody.innerHTML = "";
+    
+    for (let year = 1; year <= 5; year++) {
+        let months = year * 12;
+        let totalInterest = loanAmount * monthlyRate * months;
+        let totalPayment = loanAmount + totalInterest;
+        let monthlyPayment = totalPayment / months;
+        
+        let row = `<tr>
+            <td><strong>${year}${t.yearUnit}</strong></td>
+            <td>${months}</td>
+            <td>${loanAmount.toFixed(2)}</td>
+            <td class="monthly-highlight">${monthlyPayment.toFixed(2)}</td>
+        </tr>`;
+        tableBody.innerHTML += row;
+    }
+    
+    updateStepsContent();
+    document.getElementById('resultBox').style.display = "block";
+}
+
+function updateStepsContent() {
+    if (!lastLoanData) return;
+    let year = parseInt(document.getElementById('stepsYearSelect').value);
+    let { loanAmount, monthlyRate, monthlyRatePercent } = lastLoanData;
+    let months = year * 12;
+    let totalInterest = loanAmount * monthlyRate * months;
+    let totalPayment = loanAmount + totalInterest;
+    let monthlyPayment = totalPayment / months;
+    
+    let html = "";
+    if (currentLang === 'ms') {
+        html = `
+            <div class="step-item">
+                <b>[ Tahun ${year} (${months} Bulan) ]</b><br>
+                - Jumlah Faedah = ${loanAmount.toFixed(2)} × ${monthlyRatePercent}% × ${months} = <b>${totalInterest.toFixed(2)}</b><br>
+                - Jumlah Bayaran = ${loanAmount.toFixed(2)} + ${totalInterest.toFixed(2)} = <b>${totalPayment.toFixed(2)}</b><br>
+                - Ansuran Bulanan = ${totalPayment.toFixed(2)} ÷ ${months} = <b style="color:#d9534f;">${monthlyPayment.toFixed(2)}</b>
+            </div>
+        `;
+    } else if (currentLang === 'zh') {
+        html = `
+            <div class="step-item">
+                <b>[ 第 ${year} 年 (${months} 期明细) ]</b><br>
+                - 总利息 = ${loanAmount.toFixed(2)} × ${monthlyRatePercent}% × ${months} = <b>${totalInterest.toFixed(2)}</b><br>
+                - 还款总额 = ${loanAmount.toFixed(2)} + ${totalInterest.toFixed(2)} = <b>${totalPayment.toFixed(2)}</b><br>
+                - 每月还款 = ${totalPayment.toFixed(2)} ÷ ${months} = <b style="color:#d9534f;">${monthlyPayment.toFixed(2)}</b>
+            </div>
+        `;
+    } else {
+        html = `
+            <div class="step-item">
+                <b>[ Year ${year} (${months} Months) ]</b><br>
+                - Total Interest = ${loanAmount.toFixed(2)} × ${monthlyRatePercent}% × ${months} = <b>${totalInterest.toFixed(2)}</b><br>
+                - Total Payment = ${loanAmount.toFixed(2)} + ${totalInterest.toFixed(2)} = <b>${totalPayment.toFixed(2)}</b><br>
+                - Monthly = ${totalPayment.toFixed(2)} ÷ ${months} = <b style="color:#d9534f;">${monthlyPayment.toFixed(2)}</b>
+            </div>
+        `;
+    }
+    document.getElementById('stepsContent').innerHTML = html;
+}
+</script>
+
+</body>
+</html>
